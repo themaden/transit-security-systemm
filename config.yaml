@@ -1,0 +1,33 @@
+# Transit Safety & Security System - Configuration
+system:
+  target_fps: 30
+  width: 640
+  height: 480
+
+passenger_counter:
+  yolo_model: "yolov8n.pt"
+  conf_threshold: 0.30
+  iou_threshold: 0.45
+  class_id: 0 # Person class in COCO
+  # Coordinates of the tracking line for passenger count [x, y]
+  line_start: [100, 350]
+  line_end: [540, 350]
+
+driver_monitor:
+  # Eye Aspect Ratio (EAR) settings for fatigue detection
+  ear_threshold: 0.22
+  ear_time_threshold_seconds: 2.0
+  
+  # Mouth Aspect Ratio (MAR) settings for yawning detection
+  mar_threshold: 0.55
+  mar_time_threshold_seconds: 3.0
+
+  # Head Pose thresholds (in degrees) for distraction detection
+  head_pose:
+    yaw_threshold: 25.0    # Turning head left/right
+    pitch_threshold: 18.0  # Looking down/up too much
+    time_threshold_seconds: 3.0
+
+video_sources:
+  passenger_camera: "assets/passenger_sample.mp4"
+  driver_camera: "assets/driver_sample.mp4"
