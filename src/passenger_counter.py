@@ -1,8 +1,10 @@
 import cv2
+import warnings
 import numpy as np
 import logging
 from ultralytics import YOLO
 import supervision as sv
+from supervision.tracker.byte_tracker.core import ByteTrack
 
 logger = logging.getLogger(__name__)
 
@@ -28,9 +30,12 @@ class PassengerCounter:
         self.line_start = self.cfg["line_start"]
         self.line_end = self.cfg["line_end"]
         
-        # Initialize tracker
-        # ByteTrack requires no extra heavy setups and works out of the box in supervision
-        self.tracker = sv.ByteTrack()
+        # Initialize tracker (ByteTrack via direct import to avoid deprecation warning)
+        # ByteTrack assigns stable IDs across frames using Kalman filtering,
+        # preventing double-counting when a person temporarily leaves the detection zone.
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", FutureWarning)
+            self.tracker = ByteTrack()
         
         # Initialize LineZone
         start_point = sv.Point(self.line_start[0], self.line_start[1])
@@ -124,7 +129,10 @@ class PassengerCounter:
         """
         Resets passenger counts and tracker state.
         """
-        self.tracker = sv.ByteTrack()
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", FutureWarning)
+            self.tracker = ByteTrack()
         start_point = sv.Point(self.line_start[0], self.line_start[1])
         end_point = sv.Point(self.line_end[0], self.line_end[1])
         self.line_zone = sv.LineZone(start=start_point, end=end_point)
+

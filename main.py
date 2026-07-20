@@ -201,7 +201,12 @@ st.markdown("""
 config = load_config()
 
 # Sidebar Setup
-st.sidebar.image("https://www.asiselektronik.com.tr/wp-content/uploads/2021/04/asis_logo_navy.png", width=180)
+st.sidebar.markdown("""
+<div style="background: linear-gradient(135deg, #1E3A8A, #0F172A); border-radius: 10px; padding: 14px 18px; margin-bottom: 12px; border: 1px solid #1E40AF; text-align: center;">
+    <div style="color: #38BDF8; font-size: 1.3rem; font-weight: 800; letter-spacing: 0.06em;">ASIS ELEKTRONİK</div>
+    <div style="color: #94A3B8; font-size: 0.72rem; letter-spacing: 0.1em; margin-top: 3px;">AKILLI ULAŞIM SİSTEMLERİ</div>
+</div>
+""", unsafe_allow_html=True)
 st.sidebar.markdown("---")
 st.sidebar.header("🕹️ Sistem Kontrolleri")
 
@@ -402,8 +407,8 @@ if app_active:
                 """, unsafe_allow_html=True)
             
             # Display Image Frames
-            feed_pass.image(cv2.cvtColor(frame_p_ann, cv2.COLOR_BGR2RGB), channels="RGB", use_column_width=True)
-            feed_driver.image(cv2.cvtColor(frame_d_ann, cv2.COLOR_BGR2RGB), channels="RGB", use_column_width=True)
+            feed_pass.image(cv2.cvtColor(frame_p_ann, cv2.COLOR_BGR2RGB), channels="RGB", use_container_width=True)
+            feed_driver.image(cv2.cvtColor(frame_d_ann, cv2.COLOR_BGR2RGB), channels="RGB", use_container_width=True)
             
             # Increment and sleep slightly
             frame_idx += 1
@@ -411,6 +416,8 @@ if app_active:
             
     except Exception as e:
         logger.error(f"Error in execution loop: {e}")
+        st.error(f"⚠️ İşlem Hatası: {e}")
+        st.exception(e)
     finally:
         # Cleanup
         if cap_pass is not None:
