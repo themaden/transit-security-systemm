@@ -1,7 +1,10 @@
 import cv2
 import time
 import numpy as np
+import os
 import mediapipe as mp
+from mediapipe.tasks import python
+from mediapipe.tasks.python import vision
 import logging
 from src.utils import calculate_ear, calculate_mar, estimate_head_pose
 
@@ -34,14 +37,16 @@ class DriverMonitor:
         self.is_yawning = False
         self.is_distracted = False
         
-        # MediaPipe Face Mesh Initialization
-        self.mp_face_mesh = mp.solutions.face_mesh
-        self.face_mesh = self.mp_face_mesh.FaceMesh(
-            max_num_faces=1,
-            refine_landmarks=True,
-            min_detection_confidence=0.5,
-            min_tracking_confidence=0.5
+        # MediaPipe Face Mesh (Tasks API) Initialization
+        model_path = os.path.join("assets", "face_landmarker.task")
+        base_options = python.BaseOptions(model_asset_path=model_path)
+        options = vision.FaceLandmarkerOptions(
+            base_options=base_options,
+            output_face_blendshapes=False,
+            output_facial_transformation_matrixes=False,
+            num_faces=1
         )
+        self.detector = vision.FaceLandmarker.create_from_options(options)
         
         # MediaPipe Landmark Index Mapping
         # Left Eye (anatomical right, viewer's left)
@@ -61,7 +66,10 @@ class DriverMonitor:
         """
         h, w, _ = frame.shape
         rgb_frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-        results = self.face_mesh.process(rgb_frame)
+        
+        # Convert to MediaPipe Image and detect
+        mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb_frame)
+        results = self.detector.detect(mp_image)
         
         # Default metrics
         metrics = {
@@ -80,7 +88,7 @@ class DriverMonitor:
         
         annotated_frame = frame.copy()
         
-        if not results.multi_face_landmarks:
+        if not results.face_landmarks:
             # If no face is found, gradually reset timers to avoid sudden jumps when face is re-acquired
             self.eye_closed_start = None
             self.mouth_open_start = None
@@ -94,7 +102,7 @@ class DriverMonitor:
                         cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0, 0, 255), 2)
             return annotated_frame, metrics
 
-        landmarks = results.multi_face_landmarks[0].landmark
+        landmarks = results.face_landmarks[0]
         
         # Convert landmarks to pixel coordinates
         coords = np.array([[int(l.x * w), int(l.y * h), l.z] for l in landmarks])
@@ -221,4 +229,4 @@ class DriverMonitor:
         """
         Releases MediaPipe resources.
         """
-        self.face_mesh.close()
+        self.detector.close()

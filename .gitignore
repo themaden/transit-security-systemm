@@ -79,5 +79,6 @@ env/
 /assets/*.mp4
 /assets/*.avi
 /assets/*.pt
+/assets/*.task
 /*.pt
 runs/
